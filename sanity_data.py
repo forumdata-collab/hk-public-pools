@@ -28,12 +28,29 @@ def check(data):
     if len({p.get("district") for p in pools}) != 18:
         bad.append(f"區數 {len({p.get('district') for p in pools})}（應為 18）")
 
+    # 官網按季節只出「夏季」或「冬季」一張表：11 月至翌年 4 月夏季表會整張消失，
+    # 所以唔可以硬要求 12 個月。真正要守的是「當月＋下月一定要有時間表」——
+    # 呢個仍然捉得到原本嘅冬季表漏 parse（11 月缺 11/12 月）bug。
+    from datetime import datetime, timedelta, timezone
+    now = datetime.now(timezone(timedelta(hours=8)))
+    required = [MONTHS[now.month - 1], MONTHS[now.month % 12]]
+    month_hits = {m: 0 for m in MONTHS}
+    for p in pools:
+        for m in (p.get("months") or {}):
+            month_hits[m] = month_hits.get(m, 0) + 1
+
     for p in pools:
         n = p.get("name", "?")
         months = p.get("months") or {}
-        missing = [m for m in MONTHS if m not in months]
-        if missing:
-            bad.append(f"{n}: 缺月份 {','.join(missing)}（冬季時間表未 parse？）")
+        miss_req = [m for m in required if m not in months]
+        if miss_req:
+            bad.append(f"{n}: 缺當月／下月時間表 {','.join(miss_req)}（時間表未 parse？）")
+        if not months:
+            bad.append(f"{n}: 完全冇月份時間表")
+        # 同一個月只可以「全港都有」或「全港都冇」（季節性換表）；一半一半＝parser 漏讀
+        for m in MONTHS:
+            if 0 < month_hits[m] < len(pools) and m in months and m not in required:
+                bad.append(f"{n}: 只有部分泳池有 {m} 時間表（換表期間漏 parse？）")
         for mon, v in months.items():
             ss = v.get("sessions") or []
             if not ss:
@@ -95,4 +112,4 @@ if __name__ == "__main__":
         for b in problems[:40]:
             print("  -", b)
         sys.exit(1)
-    print(f"✅ sanity PASS：{len(data['pools'])} 池 / {len(data['districts'])} 區 / 12 個月齊")
+    print(f"✅ sanity PASS：{len(data['pools'])} 池 / {len(data['districts'])} 區 / 當月＋下月時間表齊（季節表：{sorted({len(p.get('months') or {}) for p in data['pools']})} 個月）")
