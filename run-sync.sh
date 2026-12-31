@@ -50,6 +50,17 @@ if [ $OK -ne 1 ]; then
   exit 1
 fi
 
+# GitHub 快照：data/pools.* 有變就自動 commit + push（失敗只警告，唔影響站）
+if git -C "$PROJECT_DIR" rev-parse --git-dir >/dev/null 2>&1; then
+  if ! git -C "$PROJECT_DIR" diff --quiet -- data/pools.json data/pools.js; then
+    if ! { git -C "$PROJECT_DIR" add data/pools.json data/pools.js \
+        && git -C "$PROJECT_DIR" commit -q -m "chore(data): sync LCSD pool snapshot $(date -u +%Y-%m-%d)" \
+        && git -C "$PROJECT_DIR" push -q origin main; }; then
+      echo "⚠️ 泳池站：live 正常，但 GitHub 快照 push 失敗"
+    fi
+  fi
+fi
+
 # QA 有異常（例如某泳池欄位 parse 失敗）→ 報一次，唔好靜靜當成功
 if grep -q "⚠️ QA" "$LOG"; then
   echo "⚠️ 泳池站：live 正常，但抓取有欄位警告"
