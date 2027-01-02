@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2027-01-01T22:20:58Z",
+ "generatedAt": "2027-01-02T02:21:04Z",
  "source": "康樂及文化事務署（LCSD）公眾游泳池網頁",
  "sourceUrls": {
   "pools": "https://www.lcsd.gov.hk/clpss/tc/webApp/Swimming.do?dist=locN",
@@ -2633,7 +2633,26 @@
     "from": "",
     "to": ""
    },
-   "announcements": [],
+   "announcements": [
+    {
+     "start": "2027-01-02T06:30",
+     "end": "2027-01-02T07:00",
+     "facilities": [
+      "主池"
+     ],
+     "reason": "救生員不足",
+     "remarks": "不適用"
+    },
+    {
+     "start": "2027-01-02T07:00",
+     "end": "2027-01-02T14:15",
+     "facilities": [
+      "訓練池"
+     ],
+     "reason": "救生員不足",
+     "remarks": "不適用"
+    }
+   ],
    "photo": "https://www.lcsd.gov.hk/en/beach/common/graphics/SP/small/Sun-Yat-Sen-Memorial-Park-SP.jpg",
    "district": "中西區",
    "districtEn": "Central & Western",
